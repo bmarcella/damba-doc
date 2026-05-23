@@ -35,7 +35,7 @@ For other databases, install the matching driver (e.g. `mysql2`, `sqlite3`).
 
 Add `customConditions` so your monorepo (if any) resolves to source:
 
-```json title="tsconfig.json"
+```json [tsconfig.json]
 {
   "compilerOptions": {
     "module": "NodeNext",
@@ -56,7 +56,7 @@ TypeORM entities.
 TypeORM needs `reflect-metadata` imported once at startup. Put this as
 the very first import in your entry file:
 
-```ts title="src/index.ts"
+```ts [src/index.ts]
 import "reflect-metadata";
 // ... everything else
 ```
@@ -65,7 +65,7 @@ import "reflect-metadata";
 
 A minimal boot:
 
-```ts title="src/index.ts"
+```ts [src/index.ts]
 import "reflect-metadata";
 import Damba from "damba-v2";
 import { AppConfig } from "./config/app.config";

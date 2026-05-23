@@ -36,7 +36,7 @@ Framework stamps the payload:
 
 ## Worker process
 
-```ts title="workers/report.generate.ts"
+```ts [workers/report.generate.ts]
 import "reflect-metadata";
 import "dotenv/config";
 import { Worker, type Job } from "bullmq";

@@ -29,7 +29,7 @@ Done. Read the rest of this page if you want to understand each piece.
 
 ### Define an entity
 
-```ts title="src/entities/User.ts"
+```ts [src/entities/User.ts]
 import { Entity, PrimaryGeneratedColumn, Column } from "typeorm";
 
 @Entity()
@@ -42,7 +42,7 @@ export class User {
 
 ### Declare a service
 
-```ts title="src/services/user/index.ts"
+```ts [src/services/user/index.ts]
 import { createDambaService, type BehaviorOf, type DambaApi } from "damba-v2";
 import { z } from "zod";
 import { User } from "../../entities/User";
@@ -72,7 +72,7 @@ export default createDambaService({
 
 ### Build your AppConfig
 
-```ts title="src/config/app.config.ts"
+```ts [src/config/app.config.ts]
 import { defineAppConfig } from "damba-v2/config/defineAppConfig";
 import { DambaRepository } from "damba-v2/dao";
 import type { DataSource } from "typeorm";
@@ -111,7 +111,7 @@ export const AppConfig = defineAppConfig<DataSource>({
 
 ### Boot
 
-```ts title="src/index.ts"
+```ts [src/index.ts]
 import "reflect-metadata";
 import Damba from "damba-v2";
 import { DataSource } from "typeorm";
