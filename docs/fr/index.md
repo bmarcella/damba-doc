@@ -6,9 +6,9 @@ description: CRUD auto-généré, comportements typés, files d'attente, sockets
 # Damba
 
 Un framework Express piloté par les schémas. Vous déclarez vos entités
-TypeORM et une carte de services ; Damba câble les routes REST, la
-validation, l'authentification, les docs, les files BullMQ et Socket.io
-autour d'elles.
+TypeORM et une carte de services une seule fois ; Damba câble les routes
+REST, la validation, l'authentification, les docs, les files BullMQ et
+Socket.io autour d'elles.
 
 ```
 Schémas / Entités  →  Services  →  Routes  →  Docs
@@ -16,38 +16,59 @@ Schémas / Entités  →  Services  →  Routes  →  Docs
 
 ## Ce que vous obtenez
 
-- **CRUD auto-généré** depuis n'importe quelle entité TypeORM, avec des hooks `before` / `after` optionnels.
-- **Comportements typés** — fonctions factory avec contexte de requête de première classe.
-- **Politiques** — étapes d'autorisation composables avec des erreurs JSON stables.
+- **CRUD auto-généré** à partir de n'importe quelle entité TypeORM, avec des hooks `before` / `after` optionnels.
+- **Comportements typés** — fonctions factory avec un contexte de requête de première classe (`api.DSave`, `api.env`, `api.enqueue`, …).
+- **Politiques** — étapes d'autorisation composables avec des formes d'erreur JSON stables.
 - **Temps réel** — Socket.io encapsulé dans le même contexte tenant + corrélation que vos routes HTTP.
-- **Files d'attente** — producteurs + écouteurs BullMQ partageant le contexte ALS de la requête.
+- **Files d'attente** — producteurs + écouteurs BullMQ partageant le contexte ALS de la requête, avec sharding par tenant.
 - **Erreurs** — hiérarchie centrale `DambaError` produisant des réponses JSON standardisées.
 - **Docs** — pages API + Extras générées automatiquement.
 
-## Démarrage rapide
+## Un aperçu en 30 secondes
 
-```bash
-npm install damba-v2
+```ts
+import { createDambaService, type BehaviorOf, type DambaApi } from "damba-v2";
+import { z } from "zod";
+import { User } from "./entities/User";
+
+const CreateUserBody = z.object({
+  name:  z.string().min(1),
+  email: z.string().email(),
+});
+
+const createUser: BehaviorOf = (api?: DambaApi) => async (e) => {
+  const body = e.in.body;  // validé + parsé par le schéma Zod
+  const saved = await api!.DSave(body);
+  return e.out.status(201).json(saved);
+};
+
+export default createDambaService({
+  service: { name: "user", entity: User },
+  behaviors: {
+    "POST@/users": {
+      method: "POST",
+      behavior: createUser,
+      config: { validators: { body: CreateUserBody } },
+    },
+  },
+});
 ```
 
-Voir le [démarrage rapide](/quickstart) (en anglais) pour un exemple
-complet de bout en bout, ou utiliser le
-[modèle starter](https://github.com/bmarcella/damba-starter).
+C'est tout le pattern. La clé de route encode le verbe + le chemin
+(`"POST@/users"`), les behaviors sont des factories typées, et `api`
+expose un repository typé, des helpers d'environnement, des producteurs
+de files d'attente, et plus encore.
 
-## État de la traduction française
+## Pour aller plus loin
 
-Cette section est en cours de traduction. Pour l'instant, la
-documentation complète n'est disponible qu'en **anglais**.
+- [Installation](/fr/installation) — installer Damba dans un projet existant.
+- [Démarrage rapide](/fr/quickstart) — de `npm install` à un endpoint en live en cinq minutes.
+- [Services](/fr/concepts/services) — le cœur du framework.
+- [Modèle starter](https://github.com/bmarcella/damba-starter) — `git clone` et c'est parti.
 
-- [📖 Documentation complète (anglais)](/)
-- [🚀 Démarrage rapide (anglais)](/quickstart)
-- [💡 Services (anglais)](/concepts/services)
-
-Vous voulez contribuer une traduction ?
-[Ouvrez une PR sur GitHub](https://github.com/bmarcella/damba-doc).
-
-## Liens
+## Liens du projet
 
 - **npm :** [`damba-v2`](https://www.npmjs.com/package/damba-v2)
 - **Source :** [github.com/bmarcella/Damba](https://github.com/bmarcella/Damba)
 - **Starter :** [github.com/bmarcella/damba-starter](https://github.com/bmarcella/damba-starter)
+- **Issues :** [github.com/bmarcella/Damba/issues](https://github.com/bmarcella/Damba/issues)
