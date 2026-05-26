@@ -9,22 +9,37 @@ Les routes Damba sont déclarées comme une carte plate **clé de route → conf
 
 ```ts
 behaviors: {
-  "GET@/users/:id":    { method: "GET",    behavior: getUser },
-  "POST@/users":       { method: "POST",   behavior: createUser, config: { /* … */ } },
-  "DELETE@/users/:id": { method: "DELETE", behavior: deleteUser },
+  "/users":     { method: "GET",  behavior: listUsers },
+  "/users/:id": { method: "GET",  behavior: getUser },
+  "/posts":     { method: "POST", behavior: createPost, config: { /* … */ } },
 }
 ```
 
 ## Syntaxe de la clé de route
 
-```
-<VERBE_HTTP>@<chemin>
+La clé de route est simplement le **chemin**. Le verbe HTTP est porté par
+le champ `method` de la config du behavior — il n'y a aucun préfixe de
+verbe sur la clé.
+
+```ts
+"/users/:id": { method: "GET", behavior: getUser }
 ```
 
-- **Verbe** — `GET`, `POST`, `PUT`, `PATCH`, `DELETE`.
-- **Chemin** — chaîne de chemin Express ; le slash de tête est optionnel.
+- **Chemin** — chaîne de chemin Express ; le slash de tête est optionnel
+  (`users/:id` et `/users/:id` sont équivalents).
+- **`method`** — `"GET" | "POST" | "PUT" | "PATCH" | "DELETE"`.
 
-**Pourquoi une clé string ?** Greppable. Pas de magie DSL. Diff-friendly.
+Pour exposer plusieurs verbes sur le **même chemin**, faites correspondre
+la clé à un tableau de configs — une par verbe :
+
+```ts
+"/users/:id": [
+  { method: "GET",    behavior: getUser },
+  { method: "DELETE", behavior: deleteUser },
+]
+```
+
+**Pourquoi une carte plate clé → config ?** Greppable. Pas de magie DSL. Diff-friendly.
 
 ## Composition du chemin de montage
 
@@ -32,8 +47,8 @@ behaviors: {
 <AppConfig.path.basic> + <mount du service> + <chemin de la route>
 ```
 
-Un service monté sur `/users` avec `"GET@/:id"` et `path.basic = "/api"`
-sert `GET /api/users/:id`.
+Un service monté sur `/users` avec `"/:id"` (`method: "GET"`) et
+`path.basic = "/api"` sert `GET /api/users/:id`.
 
 ## Le bloc de config behavior
 
@@ -57,7 +72,7 @@ const CreateUserBody = z.object({
   name:  z.string().min(1).max(120),
 });
 
-"POST@/users": {
+"/users": {
   method: "POST",
   behavior: createUser,
   config: { validators: { body: CreateUserBody } },
@@ -91,7 +106,7 @@ Les behaviors peuvent être un tableau — ils s'exécutent en ordre,
 partageant le même `DEvent` :
 
 ```ts
-"POST@/users": {
+"/users": {
   method: "POST",
   behavior: (api?: DambaApi) => [auditMiddleware, createUser(api)],
 }
@@ -127,7 +142,7 @@ POST   : /api/users
 
 ## Pièges courants
 
-- **Fautes de frappe** comme `"Get@/users"` (g minuscule) échouent silencieusement — surveillez la sortie `logRoute`.
+- **Valeur `method` invalide** — toute valeur autre que `GET`/`POST`/`PUT`/`PATCH`/`DELETE` (ex. `"get"` en minuscule) lève `Unsupported HTTP method` au démarrage. Surveillez la sortie `logRoute`.
 - **Mélanger routes manuelles + CRUD sur le même chemin** — collision. Désactivez l'action CRUD.
 - **Schéma Zod sans `.safeParse`** — le validateur ne fait rien silencieusement. Passez le schéma lui-même, pas une config wrappée.
 

@@ -1,14 +1,16 @@
 ---
-title: Damba — framework Express piloté par les schémas
-description: CRUD auto-généré, comportements typés, files d'attente, sockets et docs autour de chaque entité TypeORM.
+title: Damba — framework Express pensé pour l'IA, piloté par les schémas
+description: Un framework Express pensé pour l'IA, piloté par les schémas — CRUD auto-généré, comportements typés, files d'attente, sockets et docs autour de chaque entité TypeORM, avec des conventions plates et greppables que les LLM et agents de code savent lire et générer.
 ---
 
 # Damba
 
-Un framework Express piloté par les schémas. Vous déclarez vos entités
-TypeORM et une carte de services une seule fois ; Damba câble les routes
-REST, la validation, l'authentification, les docs, les files BullMQ et
-Socket.io autour d'elles.
+Un framework Express **pensé pour l'IA**, piloté par les schémas. Vous
+déclarez vos entités TypeORM et une carte de services une seule fois ;
+Damba câble les routes REST, la validation, l'authentification, les docs,
+les files BullMQ et Socket.io autour d'elles. Ses conventions plates et
+greppables — sans magie DSL — rendent chaque service facile à lire, générer
+et relire pour les humains *comme* pour les agents de code IA.
 
 ```
 Schémas / Entités  →  Services  →  Routes  →  Docs
@@ -16,6 +18,7 @@ Schémas / Entités  →  Services  →  Routes  →  Docs
 
 ## Ce que vous obtenez
 
+- **Pensé pour l'IA** — une forme prévisible `schéma → service → route → docs` et des conventions plates et greppables (sans magie DSL) que les LLM et agents de code savent générer et relire de façon fiable.
 - **CRUD auto-généré** à partir de n'importe quelle entité TypeORM, avec des hooks `before` / `after` optionnels.
 - **Comportements typés** — fonctions factory avec un contexte de requête de première classe (`api.DSave`, `api.env`, `api.enqueue`, …).
 - **Politiques** — étapes d'autorisation composables avec des formes d'erreur JSON stables.
@@ -45,7 +48,7 @@ const createUser: BehaviorOf = (api?: DambaApi) => async (e) => {
 export default createDambaService({
   service: { name: "user", entity: User },
   behaviors: {
-    "POST@/users": {
+    "/users": {
       method: "POST",
       behavior: createUser,
       config: { validators: { body: CreateUserBody } },
@@ -54,10 +57,10 @@ export default createDambaService({
 });
 ```
 
-C'est tout le pattern. La clé de route encode le verbe + le chemin
-(`"POST@/users"`), les behaviors sont des factories typées, et `api`
-expose un repository typé, des helpers d'environnement, des producteurs
-de files d'attente, et plus encore.
+C'est tout le pattern. La clé de route est le chemin (`"/users"`) et le
+verbe est porté par le champ `method`, les behaviors sont des factories
+typées, et `api` expose un repository typé, des helpers d'environnement,
+des producteurs de files d'attente, et plus encore.
 
 ## Pour aller plus loin
 

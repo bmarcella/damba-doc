@@ -79,7 +79,7 @@ createDambaService({
     middlewares: [policyMiddleware(mustBeAdmin)],
   },
   behaviors: {
-    "POST@/charge": {
+    "/charge": {
       method: "POST",
       behavior: chargeCard,
       middlewares: [policyMiddleware(mustOwnResource)],

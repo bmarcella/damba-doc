@@ -15,7 +15,7 @@ Module (in your SPS index)
       ├─ name + entity             "user", User
       ├─ middleware[]              service-level middleware chain
       ├─ ServiceConfig             id_name, crud_path, crud auto-gen flags
-      ├─ behaviors                 "GET@/users/:id" → factory returning DEventHandler
+      ├─ behaviors                 "/users/:id" + method → factory returning DEventHandler
       ├─ extras                    callable helpers exposed on req.extras
       ├─ events                    socket events bound to this service
       └─ queues                    BullMQ queues / event handlers

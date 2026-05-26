@@ -15,7 +15,7 @@ Module (dans votre index SPS)
       ├─ name + entity             "user", User
       ├─ middleware[]              chaîne de middlewares au niveau du service
       ├─ ServiceConfig             id_name, crud_path, flags d'auto-génération CRUD
-      ├─ behaviors                 "GET@/users/:id" → factory renvoyant un DEventHandler
+      ├─ behaviors                 "/users/:id" + method → factory renvoyant un DEventHandler
       ├─ extras                    helpers callables exposés sur req.extras
       ├─ events                    événements socket liés à ce service
       └─ queues                    files BullMQ / handlers d'événements

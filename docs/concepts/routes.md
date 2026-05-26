@@ -9,22 +9,36 @@ Damba routes are declared as a flat map of **route keys → behavior config**.
 
 ```ts
 behaviors: {
-  "GET@/users/:id":    { method: "GET",    behavior: getUser },
-  "POST@/users":       { method: "POST",   behavior: createUser, config: { /* … */ } },
-  "DELETE@/users/:id": { method: "DELETE", behavior: deleteUser },
+  "/users":     { method: "GET",  behavior: listUsers },
+  "/users/:id": { method: "GET",  behavior: getUser },
+  "/posts":     { method: "POST", behavior: createPost, config: { /* … */ } },
 }
 ```
 
 ## Route key syntax
 
-```
-<HTTP_VERB>@<path>
+The route key is just the **path**. The HTTP verb lives in the `method`
+field of the behavior config — there is no verb prefix on the key.
+
+```ts
+"/users/:id": { method: "GET", behavior: getUser }
 ```
 
-- **Verb** — `GET`, `POST`, `PUT`, `PATCH`, `DELETE`.
-- **Path** — Express path string; leading slash optional.
+- **Path** — Express path string; leading slash optional (`users/:id` and
+  `/users/:id` resolve identically).
+- **`method`** — `"GET" | "POST" | "PUT" | "PATCH" | "DELETE"`.
 
-**Why a string key?** Greppable. No DSL magic. Diff-friendly.
+To expose several verbs on the **same path**, map the key to an array of
+configs — one per verb:
+
+```ts
+"/users/:id": [
+  { method: "GET",    behavior: getUser },
+  { method: "DELETE", behavior: deleteUser },
+]
+```
+
+**Why a flat string → config map?** Greppable. No DSL magic. Diff-friendly.
 
 ## Mount path composition
 
@@ -32,8 +46,8 @@ behaviors: {
 <AppConfig.path.basic> + <service mount> + <route path>
 ```
 
-A service mounted at `/users` with `"GET@/:id"` and `path.basic = "/api"`
-serves `GET /api/users/:id`.
+A service mounted at `/users` with `"/:id"` (`method: "GET"`) and
+`path.basic = "/api"` serves `GET /api/users/:id`.
 
 ## The behavior config block
 
@@ -57,7 +71,7 @@ const CreateUserBody = z.object({
   name:  z.string().min(1).max(120),
 });
 
-"POST@/users": {
+"/users": {
   method: "POST",
   behavior: createUser,
   config: { validators: { body: CreateUserBody } },
@@ -90,7 +104,7 @@ Forwarded directly to Node's `req.setTimeout` / `res.setTimeout`.
 Behaviors can be an array — they run in order, sharing the same `DEvent`:
 
 ```ts
-"POST@/users": {
+"/users": {
   method: "POST",
   behavior: (api?: DambaApi) => [auditMiddleware, createUser(api)],
 }
@@ -126,7 +140,7 @@ POST   : /api/users
 
 ## Common pitfalls
 
-- **Key typos** like `"Get@/users"` (lowercase g) silently fail — watch the `logRoute` output.
+- **Bad `method` value** — anything other than `GET`/`POST`/`PUT`/`PATCH`/`DELETE` (e.g. lowercase `"get"`) throws `Unsupported HTTP method` at boot. Watch the `logRoute` output.
 - **Mixing manual + CRUD on the same path** — collision. Disable the CRUD action.
 - **Zod schema without `.safeParse`** — the validator silently no-ops. Pass the schema itself, not a wrapped config.
 

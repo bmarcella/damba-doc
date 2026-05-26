@@ -1,14 +1,16 @@
 ---
-title: Damba — framework Express dirigido por esquemas
-description: CRUD auto-generado, comportamientos tipados, colas, sockets y documentación alrededor de cada entidad de TypeORM.
+title: Damba — framework Express orientado a la IA, dirigido por esquemas
+description: Un framework Express orientado a la IA y dirigido por esquemas — CRUD auto-generado, comportamientos tipados, colas, sockets y documentación alrededor de cada entidad de TypeORM, con convenciones planas y greppables que los LLM y agentes de código pueden leer y generar.
 ---
 
 # Damba
 
-Un framework Express dirigido por esquemas. Declaras tus entidades de
-TypeORM y un mapa de servicios; Damba conecta las rutas REST, la
-validación, la autenticación, la documentación, las colas BullMQ y
-Socket.io a su alrededor.
+Un framework Express **orientado a la IA** y dirigido por esquemas.
+Declaras tus entidades de TypeORM y un mapa de servicios; Damba conecta
+las rutas REST, la validación, la autenticación, la documentación, las
+colas BullMQ y Socket.io a su alrededor. Sus convenciones planas y
+greppables — sin magia DSL — hacen que cada servicio sea fácil de leer,
+generar y revisar tanto para humanos *como* para agentes de código con IA.
 
 ```
 Esquemas / Entidades  →  Servicios  →  Rutas  →  Docs
@@ -16,6 +18,7 @@ Esquemas / Entidades  →  Servicios  →  Rutas  →  Docs
 
 ## Lo que obtienes
 
+- **Orientado a la IA** — una forma predecible `esquema → servicio → ruta → docs` y convenciones planas y greppables (sin magia DSL) que los LLM y agentes de código pueden generar y revisar de forma fiable.
 - **CRUD auto-generado** desde cualquier entidad de TypeORM, con hooks opcionales `before` / `after`.
 - **Comportamientos tipados** — funciones factory con contexto de petición de primera clase.
 - **Políticas** — pasos de autorización componibles con errores JSON estables.

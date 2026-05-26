@@ -42,7 +42,7 @@ const listPosts: BehaviorOf = (api?: DambaApi) => async (e) => {
 Câblez :
 
 ```ts
-"GET@/posts": {
+"/posts": {
   method: "GET",
   behavior: listPosts,
   config: { validators: { query: PageQuery } },

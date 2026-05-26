@@ -61,7 +61,7 @@ const createUser: BehaviorOf = (api?: DambaApi) => async (e) => {
 export default createDambaService({
   service: { name: "user", entity: User },
   behaviors: {
-    "POST@/users": {
+    "/users": {
       method: "POST",
       behavior: createUser,
       config: { validators: { body: CreateUserBody } },
@@ -155,7 +155,7 @@ curl http://localhost:3000/api/health
 
 ## What just happened
 
-- **Route key `POST@/users`** → mounted at `/api/user/users` (path.basic + service mount + route path).
+- **Route `/users` with `method: "POST"`** → mounted at `/api/user/users` (path.basic + service mount + route path).
 - **Zod validator** on the body → 400 with structured errors if the input is bad; the behavior never sees invalid data.
 - **`api.DSave(body)`** → routes through `DambaRepository` to the TypeORM entity. No driver code in user-land.
 - **No explicit `dotenv` / `express` / `cors` / `body-parser`** — the framework owns those.

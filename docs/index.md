@@ -1,13 +1,15 @@
 ---
-title: Damba — schema-driven Express framework
-description: Auto-generated CRUD, typed behaviors, queues, sockets, and docs around any TypeORM entity.
+title: Damba — AI-friendly, schema-driven Express framework
+description: An AI-friendly, schema-driven Express framework — auto-generated CRUD, typed behaviors, queues, sockets, and docs around any TypeORM entity, with flat, greppable conventions that LLMs and coding agents can read and generate.
 ---
 
 # Damba
 
-A schema-driven Express framework. Declare your entities and a service
-map once; Damba wires REST routes, validation, auth, docs, BullMQ queues,
-and Socket.io around them.
+An **AI-friendly**, schema-driven Express framework. Declare your entities
+and a service map once; Damba wires REST routes, validation, auth, docs,
+BullMQ queues, and Socket.io around them. Its flat, greppable conventions —
+no DSL magic — make every service easy for humans *and* AI coding agents to
+read, generate, and review.
 
 ```
 Schemas / Entities  →  Services  →  Routes  →  Docs
@@ -15,6 +17,7 @@ Schemas / Entities  →  Services  →  Routes  →  Docs
 
 ## What you get
 
+- **AI-friendly by design** — a predictable `schema → service → route → docs` shape and flat, greppable conventions (no DSL magic) that LLMs and coding agents can scaffold and review reliably.
 - **Auto-generated CRUD** from any TypeORM entity, with opt-in `before` / `after` hooks.
 - **Typed behaviors** — factory functions with first-class request context (`api.DSave`, `api.env`, `api.enqueue`, …).
 - **Policies** — composable authorization steps with stable JSON error shapes.
@@ -44,7 +47,7 @@ const createUser: BehaviorOf = (api?: DambaApi) => async (e) => {
 export default createDambaService({
   service: { name: "user", entity: User },
   behaviors: {
-    "POST@/users": {
+    "/users": {
       method: "POST",
       behavior: createUser,
       config: { validators: { body: CreateUserBody } },
@@ -53,9 +56,9 @@ export default createDambaService({
 });
 ```
 
-That's the whole pattern. Route key encodes the verb + path
-(`"POST@/users"`), behaviors are typed factories, and `api` exposes a
-typed repository, env helpers, queue producers, and more.
+That's the whole pattern. The route key is the path (`"/users"`) and the
+verb is the `method` field, behaviors are typed factories, and `api`
+exposes a typed repository, env helpers, queue producers, and more.
 
 ## Where to go from here
 
